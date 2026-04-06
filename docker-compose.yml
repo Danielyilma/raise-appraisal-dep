@@ -1,0 +1,87 @@
+services:
+
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: raise-appraisal-be
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    networks:
+      - raise-appraisal-be-network
+    ports:
+      - "5444:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-raise_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-}
+      - POSTGRES_DB=${POSTGRES_DB:-raise_appraisal_backend}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 3s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: raise-appraisal-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - .:/opt/app
+      - /opt/app/.venv
+    networks:
+      - raise-appraisal-be-network
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  alembic:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: raise-appraisal-alembic
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - .:/opt/app
+      - /opt/app/.venv
+    networks:
+      - raise-appraisal-be-network
+    environment:
+      - PYTHONUNBUFFERED=1
+    entrypoint: ["alembic", "-c", "/opt/app/app/persistence/sqlalchemy/alembic.ini"]
+
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: raise-appraisal-pgadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=user@domain.com
+      - PGADMIN_DEFAULT_PASSWORD=SuperSecret
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - raise-appraisal-be-network
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  app:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  raise-appraisal-be-network:
+    driver: bridge
