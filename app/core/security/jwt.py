@@ -2,10 +2,10 @@ import datetime
 from typing import Any
 
 import jwt
+from app.core.services.user_services.exceptions import InvalidCredentialsError
 from fastapi.security import OAuth2PasswordBearer
 
 from app.config import MySettings
-from app.core.security.auth_exceptions import OTPValidationError
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/users/login")
 
@@ -33,4 +33,4 @@ def decode_token(token: str) -> dict[str, Any]:
             algorithms=[MySettings.ALGORITHM],
         )
     except jwt.PyJWTError as e:
-        raise OTPValidationError(message=f"Invalid token: {e!s}") from e
+        raise InvalidCredentialsError(message=f"Invalid token: {e!s}") from e
