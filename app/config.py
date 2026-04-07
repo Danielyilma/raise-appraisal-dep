@@ -29,6 +29,7 @@ class BaseConfig(EnvironmentSettings, DatabaseSettings):
     JWT_SECRET: str = os.environ.get("JWT_SECRET", "dev-secret-change-me")
     ALGORITHM: str = os.environ.get("JWT_ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+    STRIPE_SECRET_KEY: str | None = os.environ.get("STRIPE_SECRET_KEY")
 
     def get_environment(self):
         if self.ENVIRONMENT == EnvironmentOptions.DEVELOPMENT:
