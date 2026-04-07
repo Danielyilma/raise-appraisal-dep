@@ -16,7 +16,7 @@ def register_router(app: FastAPI) -> FastAPI:
 
 
 def create_app():
-    app = FastAPI(title=f"Tinapay - {MySettings.ENVIRONMENT.name}")
+    app = FastAPI(title=f"Raise-appraisal-be - {MySettings.ENVIRONMENT.name}")
 
     init_mapper()
     register_router(app)
