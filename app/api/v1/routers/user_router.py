@@ -11,8 +11,9 @@ from app.core.services.user_services.schemas import (
     UserAuthResponse,
     UserOutputSchema,
     UserSignupSchema,
+    UserUpdateSchema,
 )
-from app.core.services.user_services.user_services import login_user, refresh_token_user, register_user
+from app.core.services.user_services.user_services import login_user, refresh_token_user, register_user, update_user_data
 from app.core.domain.users.protocols import UserRepositoryInterface
 
 
@@ -41,6 +42,15 @@ async def refresh_token(
     repo: Annotated[UserRepositoryInterface, Depends(user_repo_dependency)],
 ) -> UserAuthResponse:
     return await refresh_token_user(refresh_token=refresh_token, user_repo=repo)
+
+
+@user_router.put("", response_model=UserOutputSchema)
+async def update_user(
+    user: Annotated[User, Depends(get_current_user)],
+    repo: Annotated[UserRepositoryInterface, Depends(user_repo_dependency)],
+    user_update_data: UserUpdateSchema,
+) -> UserOutputSchema:
+    return await update_user_data(data=user_update_data, user_repo=repo, user_id=user.id)
 
 
 @user_router.get("/me", response_model=UserOutputSchema)

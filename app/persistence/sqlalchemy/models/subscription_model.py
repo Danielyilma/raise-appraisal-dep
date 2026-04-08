@@ -44,7 +44,7 @@ subscriptions_table = Table(
     sa.Column(
         "plan_id",
         sa.Uuid,
-        ForeignKey("subscription_plans.id", ondelete="RESTRICT"),
+        ForeignKey("subscription_plans.id", ondelete="SET NULL"),
         nullable=False,
         index=True,
     ),

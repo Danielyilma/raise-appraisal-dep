@@ -16,6 +16,7 @@ from app.core.services.user_services.schemas import (
     UserAuthResponse,
     UserOutputSchema,
     UserSignupSchema,
+    UserUpdateSchema,
 )
 
 
@@ -93,3 +94,9 @@ async def refresh_token_user(
         data={"sub": str(user.id)}
     )
     return UserAuthResponse(access_token=access_token, refresh_token=refresh_token, user=UserOutputSchema.from_entity(user))
+
+
+async def update_user_data(data: UserUpdateSchema, user_repo: UserRepositoryInterface, user_id: UUID) -> UserOutputSchema:    
+    update_data = data.model_dump(exclude_none=True)
+    user = await user_repo.update_user(user_id=user_id, update_data=update_data)
+    return UserOutputSchema.from_entity(user)
