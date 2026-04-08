@@ -1,17 +1,19 @@
 from __future__ import annotations
 
 from typing import Annotated
-
+from app.core.domain.users.entities import User
+from pydantic import EmailStr
 from fastapi import APIRouter, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 
-from app.api.dependency import user_repo_dependency
+from app.api.dependency import get_current_user, user_repo_dependency
 from app.core.services.user_services.schemas import (
     UserAuthResponse,
-    UserLoginSchema,
+    UserOutputSchema,
     UserSignupSchema,
 )
 from app.core.services.user_services.user_services import login_user, register_user
-from app.domain.user.protocols import UserRepositoryInterface
+from app.core.domain.users.protocols import UserRepositoryInterface
 
 
 user_router = APIRouter(prefix="/users", tags=["users"])
@@ -27,7 +29,14 @@ async def signup(
 
 @user_router.post("/login", response_model=UserAuthResponse)
 async def login(
-    login_schema: UserLoginSchema,
+    login_schema: Annotated[OAuth2PasswordRequestForm, Depends()],
     repo: Annotated[UserRepositoryInterface, Depends(user_repo_dependency)],
 ) -> UserAuthResponse:
-    return await login_user(user_repo=repo, login_schema=login_schema)
+    return await login_user(user_repo=repo, email=login_schema.username, password=login_schema.password)
+
+
+@user_router.get("/me", response_model=UserOutputSchema)
+async def get_me(
+    user: Annotated[User, Depends(get_current_user)],
+) -> UserOutputSchema:
+    return UserOutputSchema.from_entity(user)
