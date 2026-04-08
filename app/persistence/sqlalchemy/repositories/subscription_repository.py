@@ -26,6 +26,11 @@ class SubscriptionRepository(SubscriptionRepositoryInterface):
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_by_external_id(self, external_id: str) -> Subscription | None:
+        stmt = select(Subscription).where(Subscription.external_id == external_id)
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def create_subscription(self, subscription: Subscription) -> Subscription:
         self.session.add(subscription)
         await self.session.flush()
