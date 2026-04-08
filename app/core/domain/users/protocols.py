@@ -20,3 +20,6 @@ class UserRepositoryInterface(ABC, Generic[TSession]):
     @abstractmethod
     async def create(self, user: User) -> User: ...
 
+    @abstractmethod
+    async def update_user(self, user_id: UUID, update_data: dict) -> User: ...
+

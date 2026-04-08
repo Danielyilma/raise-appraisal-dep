@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.domain.users.entities import User
@@ -26,6 +26,11 @@ class UserRespositoryImp(UserRepositoryInterface[AsyncSession]):
         self.session.add(user)
         await self.session.flush()
         return user
+    
+    async def update_user(self, user_id: UUID, update_data: dict) -> User:
+        stmt = update(User).where(User.id == user_id).values(**update_data).returning(User)
+        result = await self.session.execute(stmt)
+        return result.scalar_one()
 
 
 async def get_user_repository(

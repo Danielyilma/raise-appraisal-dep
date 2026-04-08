@@ -48,7 +48,7 @@ def upgrade() -> None:
         sa.Column('payment_status', sa.String(length=16), server_default='UNPAID', nullable=False),
         sa.Column('current_token_usage', sa.Integer(), server_default='0', nullable=False),
         sa.Column('cancel_at_period_end', sa.Boolean(), server_default=sa.text('false'), nullable=False),
-        sa.ForeignKeyConstraint(['plan_id'], ['subscription_plans.id'], ondelete='RESTRICT'),
+        sa.ForeignKeyConstraint(['plan_id'], ['subscription_plans.id'], ondelete='SET NULL'),
         sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='RESTRICT'),
         sa.PrimaryKeyConstraint('id')
     )

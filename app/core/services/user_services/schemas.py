@@ -43,6 +43,13 @@ class UserOutputSchema(BaseModel):
             contact_other_detail=user.contact_other_detail,
             created_at=user.created_at,
         )
+    
+class UserUpdateSchema(BaseModel):
+    name: str | None = None
+    mobile: str | None = None
+    email: EmailStr | None = None
+    tags: list[str] | None = None
+    contact_other_detail: str | None = None
 
 
 class UserAuthResponse(BaseModel):
