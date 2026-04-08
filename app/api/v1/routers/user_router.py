@@ -12,7 +12,7 @@ from app.core.services.user_services.schemas import (
     UserOutputSchema,
     UserSignupSchema,
 )
-from app.core.services.user_services.user_services import login_user, register_user
+from app.core.services.user_services.user_services import login_user, refresh_token_user, register_user
 from app.core.domain.users.protocols import UserRepositoryInterface
 
 
@@ -33,6 +33,14 @@ async def login(
     repo: Annotated[UserRepositoryInterface, Depends(user_repo_dependency)],
 ) -> UserAuthResponse:
     return await login_user(user_repo=repo, email=login_schema.username, password=login_schema.password)
+
+
+@user_router.post("/refresh-token", response_model=UserAuthResponse)
+async def refresh_token(
+    refresh_token: str,
+    repo: Annotated[UserRepositoryInterface, Depends(user_repo_dependency)],
+) -> UserAuthResponse:
+    return await refresh_token_user(refresh_token=refresh_token, user_repo=repo)
 
 
 @user_router.get("/me", response_model=UserOutputSchema)

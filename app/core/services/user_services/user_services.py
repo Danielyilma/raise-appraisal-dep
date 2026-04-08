@@ -1,8 +1,11 @@
 from __future__ import annotations
+from uuid import UUID
 
+import jwt
 from pydantic import EmailStr
 from app.core.domain.users.entities import User
-from app.core.security.jwt import generate_new_token
+from app.core.domain.users.exceptions import UserNotFoundError
+from app.core.security.jwt import decode_token, generate_new_token
 from app.core.security.password import hash_password, verify_password
 from app.core.domain.users.protocols import UserRepositoryInterface
 from app.core.services.user_services.exceptions import (
@@ -56,6 +59,32 @@ async def login_user(
     user = await user_repo.get_by_email(email)
     if user is None or not verify_password(password, user.password_hash):
         raise InvalidCredentialsError()
+
+    access_token = generate_new_token(
+        data={"sub": str(user.id)}
+    )
+    refresh_token = generate_new_token(
+        data={"sub": str(user.id)}
+    )
+    return UserAuthResponse(access_token=access_token, refresh_token=refresh_token, user=UserOutputSchema.from_entity(user))
+
+
+async def refresh_token_user(
+    *,
+    refresh_token: str,
+    user_repo: UserRepositoryInterface,
+) -> UserAuthResponse:
+    payload = decode_token(refresh_token)
+
+    if "sub" not in payload:
+        raise jwt.InvalidTokenError("Token payload missing 'sub' claim")
+    
+    user_id = UUID(str(payload["sub"]))
+
+    user = await user_repo.get_by_id(user_id=user_id)
+
+    if not user:
+        raise UserNotFoundError()
 
     access_token = generate_new_token(
         data={"sub": str(user.id)}
