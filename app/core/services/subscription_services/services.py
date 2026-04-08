@@ -184,3 +184,13 @@ async def get_user_subscription(
     if sub is None:
         raise SubscriptionNotFoundError(message="Subscription not found")
     return SubscriptionOutputSchema.model_validate(sub)
+
+
+async def validate_user_subscription_service(
+    *, subscription_repo: SubscriptionRepositoryInterface, user_id: UUID, plan_id: UUID
+):
+    sub = await subscription_repo.get_subscription_by_plan_id(subscription_plan_id=plan_id, user_id=user_id)
+    if sub is None:
+        return {"is_active": False, "reason": "user is not subscribed to this plan"}
+    
+    return {"is_active": True, "reason": None} 

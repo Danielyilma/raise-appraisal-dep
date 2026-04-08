@@ -5,9 +5,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.dependency import stripe_client_dependency, subscription_repo_dependency
+from app.api.dependency import get_current_user, stripe_client_dependency, subscription_repo_dependency
 from app.core.domain.subscription.protocols import SubscriptionRepositoryInterface
+from app.core.domain.users.entities import User
 from app.core.services.subscription_services.schemas import (
+    SubscriptionOutputSchema,
     SubscriptionPlanInputSchema,
     SubscriptionPlanOutputSchema,
     SubscriptionPlanUpdateSchema,
@@ -16,8 +18,10 @@ from app.core.services.subscription_services.services import (
     create_plan,
     delete_plan,
     get_plan,
+    get_user_subscription,
     list_plans,
     update_plan,
+    validate_user_subscription_service,
 )
 
 subscription_route = APIRouter(tags=["subscription"])
@@ -90,3 +94,33 @@ async def delete_subscription_plan(
     stripe_client: Annotated[object, Depends(stripe_client_dependency)],
 ) -> None:
     await delete_plan(subscription_repo=repo, plan_id=plan_id, stripe_client=stripe_client)
+
+
+@subscription_route.get(
+    "/subscription/current",
+    response_model=SubscriptionOutputSchema,
+)
+async def get_current_user_subscription(
+    user: Annotated[User, Depends(get_current_user)],
+    repo: Annotated[
+        SubscriptionRepositoryInterface, Depends(subscription_repo_dependency)
+    ]
+) -> SubscriptionOutputSchema:
+    return await get_user_subscription(subscription_repo=repo, user_id=user.id)
+
+
+@subscription_route.get(
+    "/subscription/{plan_id}/check",
+)
+async def validate_user_subscription(
+    plan_id: UUID,
+    user: Annotated[User, Depends(get_current_user)],
+    repo: Annotated[
+        SubscriptionRepositoryInterface, Depends(subscription_repo_dependency)
+    ]
+):
+    return await validate_user_subscription_service(
+        subscription_repo=repo,
+        plan_id=plan_id,
+        user_id=user.id
+    )

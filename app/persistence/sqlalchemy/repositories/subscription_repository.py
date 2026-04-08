@@ -20,6 +20,11 @@ class SubscriptionRepository(SubscriptionRepositoryInterface):
         stmt = select(Subscription).where(Subscription.id == subscription_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
+    
+    async def get_subscription_by_plan_id(self, subscription_plan_id: UUID, user_id: UUID) -> Subscription | None:
+        stmt = select(Subscription).where(Subscription.plan_id == subscription_plan_id, Subscription.user_id == user_id)
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
 
     async def get_by_user_id(self, user_id: UUID) -> Subscription | None:
         stmt = select(Subscription).where(Subscription.user_id == user_id)
