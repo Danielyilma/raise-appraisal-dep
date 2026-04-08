@@ -1,16 +1,16 @@
 from __future__ import annotations
 
+from pydantic import EmailStr
 from app.core.domain.users.entities import User
 from app.core.security.jwt import generate_new_token
 from app.core.security.password import hash_password, verify_password
-from app.domain.user.protocols import UserRepositoryInterface
+from app.core.domain.users.protocols import UserRepositoryInterface
 from app.core.services.user_services.exceptions import (
     EmailExistsError,
     InvalidCredentialsError,
 )
 from app.core.services.user_services.schemas import (
     UserAuthResponse,
-    UserLoginSchema,
     UserOutputSchema,
     UserSignupSchema,
 )
@@ -50,11 +50,11 @@ async def register_user(
 async def login_user(
     *,
     user_repo: UserRepositoryInterface,
-    login_schema: UserLoginSchema,
+    email: EmailStr,
+    password: str,
 ) -> UserAuthResponse:
-    email = login_schema.email.lower()
     user = await user_repo.get_by_email(email)
-    if user is None or not verify_password(login_schema.password, user.password_hash):
+    if user is None or not verify_password(password, user.password_hash):
         raise InvalidCredentialsError()
 
     access_token = generate_new_token(

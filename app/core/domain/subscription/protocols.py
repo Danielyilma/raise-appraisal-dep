@@ -17,6 +17,9 @@ class SubscriptionRepositoryInterface(Protocol):
     async def get_by_user_id(self, user_id: UUID) -> Subscription | None: ...
 
     @abstractmethod
+    async def get_by_external_id(self, external_id: str) -> Subscription | None: ...
+
+    @abstractmethod
     async def create_subscription(self, subscription: Subscription) -> Subscription: ...
 
     @abstractmethod

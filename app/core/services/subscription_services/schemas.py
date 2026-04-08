@@ -14,8 +14,8 @@ class SubscriptionPlanInputSchema(BaseModel):
     description: str | None = Field(None, max_length=2000)
     price: float = Field(..., ge=0)
     token: int = Field(..., ge=0)
-    billing_cycle: BillingCycle = BillingCycle.MONTHLY
-    plan_type: PlanType = PlanType.RECURRING
+    billing_cycle: BillingCycle | None = Field(default=None)
+    plan_type: PlanType = Field(default=None)
     currency: str = Field(default="usd", max_length=10)
     is_active: bool = True
 
@@ -41,7 +41,8 @@ class SubscriptionPlanOutputSchema(BaseModel):
     description: str | None
     price: float
     token: int
-    billing_cycle: BillingCycle
+    billing_cycle: BillingCycle | None = None
+    plan_type: PlanType
     currency: str
     is_active: bool
     stripe_product_id: str | None = None

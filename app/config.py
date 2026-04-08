@@ -30,6 +30,8 @@ class BaseConfig(EnvironmentSettings, DatabaseSettings):
     ALGORITHM: str = os.environ.get("JWT_ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     STRIPE_SECRET_KEY: str | None = os.environ.get("STRIPE_SECRET_KEY")
+    STRIPE_WEBHOOK_SECRET: str | None = os.environ.get("STRIPE_WEBHOOK_SECRET")
+    APP_URL: str = os.environ.get("APP_URL", "http://localhost:3000")
 
     def get_environment(self):
         if self.ENVIRONMENT == EnvironmentOptions.DEVELOPMENT:
